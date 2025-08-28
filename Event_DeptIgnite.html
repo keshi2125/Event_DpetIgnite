@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" econtent="width=device-width, initial-scale=1.0">
+  <title>DeptIgnite - Event Management</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f7f9;
+      overflow-x: hidden;
+    }
+
+    header {
+      background-color: #2c3e50;
+      color: white;
+      padding: 1em;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      position: relative;
+    }
+
+    nav button,
+    nav select {
+      margin: 0.5em;
+      padding: 0.6em 1.2em;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    nav button:hover,
+    nav select:hover {
+      background-color: #2980b9;
+    }
+
+    .login-btn {
+      position: absolute;
+      right: 1em;
+      top: 1em;
+      background-color: #e67e22;
+    }
+
+    main {
+      padding: 2em;
+      animation: fadeIn 1s ease-in;
+    }
+
+    .page {
+      display: none;
+      animation: slideIn 0.5s ease;
+      text-align: center;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1em;
+      max-width: 400px;
+      margin: 0 auto 2em;
+      animation: fadeInUp 0.5s ease;
+    }
+
+    form input,
+    form textarea,
+    form button {
+      padding: 0.6em;
+      font-size: 1em;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+
+    form button {
+      background-color: #27ae60;
+      color: white;
+      border: none;
+      transition: background-color 0.3s ease;
+    }
+
+    form button:hover {
+      background-color: #219150;
+    }
+
+    footer {
+      background-color: #2c3e50;
+      color: white;
+      text-align: center;
+      padding: 1em;
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+    }
+
+    #eventList,
+    #taskList,
+    #prizeList,
+    #dashboardList {
+      background-color: white;
+      padding: 1em;
+      border: 1px solid #ddd;
+      margin-top: 1em;
+      border-radius: 6px;
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: left;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        transform: translateY(30px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 2em;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 400px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    #home {
+      padding: 2em;
+      text-align: left;
+      animation: fadeIn 1s ease-in;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    #home p {
+      text-align: justify;
+      line-height: 1.6;
+      font-size: 1.1em;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    @media (max-width: 768px) {
+      #home p {
+        font-size: 1em; 
+      }
+    }
+
+  
+    #loginPage {
+      display: none;
+      animation: fadeIn 1s ease-in;
+      text-align: center;
+    }
+
+    #loginPage.active {
+      display: block;
+    }
+
+    .login-container {
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 2em;
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .login-container input {
+      margin-bottom: 1em;
+      padding: 0.6em;
+      width: 100%;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+    }
+
+    .login-container button {
+      padding: 0.6em;
+      font-size: 1em;
+      width: 100%;
+      background-color: #27ae60;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      transition: background-color 0.3s ease;
+    }
+
+    .login-container button:hover {
+      background-color: #219150;
+    }
+
+    .login-container h2 {
+      margin-bottom: 1em;
+    }
+
+    .toggle-link {
+      margin-top: 1em;
+      cursor: pointer;
+      color: #3498db;
+    }
+
+    .toggle-link:hover {
+      text-decoration: underline;
+    }
+
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>DeptIgnite - Event Management</h1>
+    <nav>
+      <button onclick="showPage('home')">Home</button>
+      <button onclick="showPage('dashboard')">Dashboard</button>
+      <button onclick="showPage('events')">Events</button>
+      <button onclick="showPage('tasks')">Tasks</button>
+      <button onclick="showPage('history')">History</button>
+      <button onclick="showPage('prizes')">Prizes</button>
+      <button class="login-btn" onclick="showPage('loginPage')">Login</button>
+    </nav>
+  </header>
+
+  <main>
+
+    <section id="home" class="page active">
+      <h2>Welcome to DeptIgnite</h2>
+      <p>DeptIgnite is your one-stop portal for seamlessly managing departmental events with enhanced organization and efficiency. From assigning tasks and tracking event history to registering students and recording prize winners, every feature is designed to simplify your event workflow. Stay in control, save time, and elevate your department's event management experience effortlessly.</p>
+    </section>
+
+    <section id="dashboard" class="page">
+      <h2>Dashboard</h2>
+      <select onchange="handleDashboardDropdown(this.value)">
+        <option value="">Select</option>
+        <option value="cert">Download Certificate</option>
+        <option value="about">About</option>
+        <option value="list">View Summary</option>
+      </select>
+
+      <div id="dashboardCert" class="hidden">
+        <h3>Download E-Certificate</h3>
+        <input type="text" id="certRegNo" placeholder="Enter Registration Number">
+        <button onclick="downloadCertificate()">Download</button>
+      </div>
+
+      <div id="dashboardAbout" class="hidden">
+        <p>DeptIgnite is a Smart Event Management Portal which enhances event planning, coordination, and student engagement by automating registration, task management, and communication. It reduces administrative workload and ensures seamless participation tracking with a centralized platform. Future improvements include AI-based event recommendations, mobile app integration, and cloud-based storage for better scalability and real-time collaboration, making the system more efficient and adaptable for institutions</p>
+      </div>
+
+      <div id="dashboardList" class="hidden">
+        <h3>Quick Summary</h3>
+        <ul>
+          <li>Total Events Created: 10</li>
+          <li>Pending Tasks: 5</li>
+          <li>Registered Participants: 120</li>
+          <li>E-Certificates Generated: 50</li>
+        </ul>
+      </div>
+    </section>
+
+ 
+    <section id="events" class="page">
+      <h2>Upcoming Events</h2>
+      <ul id="eventList">
+       
+        <li>Event 1: Tech Symposium - Date: 2025-05-10</li>
+        <li>Event 2: AI Workshop - Date: 2025-06-15</li>
+        <li>Event 3: Coding Competition - Date: 2025-07-01</li>
+      </ul>
+    </section>
+
+  
+    <section id="tasks" class="page">
+      <h2>Assign Tasks</h2>
+      <form id="taskForm">
+        <input type="text" placeholder="Task Title" id="taskTitle" required>
+        <textarea placeholder="Task Description" id="taskDescription" required></textarea>
+        <select id="taskCoordinator" required>
+          <option value="">Select Coordinator</option>
+          <option value="Coordinator 1">Coordinator 1</option>
+          <option value="Coordinator 2">Coordinator 2</option>
+          <option value="Coordinator 3">Coordinator 3</option>
+        </select>
+        <button type="submit">Assign Task</button>
+      </form>
+      <div id="assignedTasks">
+        <h3>Assigned Tasks</h3>
+        <ul id="taskList"></ul>
+      </div>
+    </section>
+
+  
+    <section id="history" class="page">
+      <h2>Past Events</h2>
+      
+        
+        <li>Event 1: Coding Challenge - Date: 2025-04-01</li>
+        <li>Event 2: Web Development Bootcamp - Date: 2025-03-12</li>
+        <li>Event 3: IoT Expo - Date: 2025-02-20</li>
+      </ul>
+    </section>
+
+  
+    <section id="prizes" class="page">
+      <h2>List of Prizes</h2>
+      <ul id="prizeList">
+    
+        <li>1st Prize:$500</li>
+        <li>2nd Prize:$300</li>
+        <li>3rd Prize:$100</li>
+      </ul>
+    </section>
+
+
+    <section id="loginPage" class="page">
+      <div class="login-container">
+        <h2>Login</h2>
+        <div id="studentLogin" class="login-form">
+          <h3>Student Login</h3>
+          <form id="loginForm">
+            <input type="text" placeholder="Username" required>
+            <input type="password" placeholder="Password" required>
+            <button type="submit">Login</button>
+          </form>
+          <div class="toggle-link" onclick="toggleForm('register')">Don't have an account? Register here.</div>
+          <div class="toggle-link" onclick="toggleForm('faculty')">Faculty Login</div>
+        </div>
+
+        <div id="facultyLogin" class="login-form hidden">
+          <h3>Faculty Login</h3>
+          <form id="facultyLoginForm">
+            <input type="text" placeholder="Username" required>
+            <input type="password" placeholder="Password" required>
+            <button type="submit">Login</button>
+          </form>
+          <div class="toggle-link" onclick="toggleForm('register')">Don't have an account? Register here.</div>
+          <div class="toggle-link" onclick="toggleForm('student')">Student Login</div>
+        </div>
+
+        <div id="registerForm" class="login-form hidden">
+          <h3>Register</h3>
+          <form id="registrationForm">
+            <input type="text" placeholder="Username" required>
+            <input type="password" placeholder="Password" required>
+            <input type="email" placeholder="Email" required>
+            <button type="submit">Register</button>
+          </form>
+          <div class="toggle-link" onclick="toggleForm('student')">Already have an account? Login here.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 DeptIgnite. All rights reserved.</p>
+  </footer>
+
+  <script>
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function toggleForm(formType) {
+      document.querySelectorAll('.login-form').forEach(f => f.classList.add('hidden'));
+      if (formType === 'student') {
+        document.getElementById('studentLogin').classList.remove('hidden');
+      } else if (formType === 'faculty') {
+        document.getElementById('facultyLogin').classList.remove('hidden');
+      } else if (formType === 'register') {
+        document.getElementById('registerForm').classList.remove('hidden');
+      }
+    }
+
+    function handleDashboardDropdown(value) {
+      document.getElementById('dashboardCert').classList.add('hidden');
+      document.getElementById('dashboardAbout').classList.add('hidden');
+      document.getElementById('dashboardList').classList.add('hidden');
+      
+      if (value === 'cert') {
+        document.getElementById('dashboardCert').classList.remove('hidden');
+      } else if (value === 'about') {
+        document.getElementById('dashboardAbout').classList.remove('hidden');
+      } else if (value === 'list') {
+        document.getElementById('dashboardList').classList.remove('hidden');
+      }
+    }
+
+    function downloadCertificate() {
+      alert("Certificate downloaded!");
+    }
+    
+  </script>
+</body>
+
+</html>
